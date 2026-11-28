@@ -1,0 +1,515 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Recognition System</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">IR</div>
+            <div class="brand-text">
+                <h2>Image Recognition</h2>
+                <span>Recognition System</span>
+            </div>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <nav class="navigation">
+            <button class="nav-link active" data-page="dashboard">
+                <span class="nav-icon">⌂</span>
+                <span>Dashboard</span>
+            </button>
+
+            <button class="nav-link" data-page="predict">
+                <span class="nav-icon">◎</span>
+                <span>Predict</span>
+            </button>
+
+            <button class="nav-link" data-page="history">
+                <span class="nav-icon">◷</span>
+                <span>History</span>
+            </button>
+
+            <button class="nav-link" data-page="analytics">
+                <span class="nav-icon">▥</span>
+                <span>Analytics</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <span>Recognition system</span>
+            </div>
+            <p>AI-powered image recognition</p>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="topbar-caption">IMAGE RECOGNITION SYSTEM</span>
+                <p id="current-date"></p>
+            </div>
+
+            <div class="topbar-status">
+                <span class="status-dot"></span>
+                System ready
+            </div>
+        </header>
+
+
+        <!-- DASHBOARD PAGE -->
+        <section class="page active" id="dashboard">
+
+            <div class="welcome-banner">
+                <div class="welcome-content">
+                    <span class="eyebrow">ARTIFICIAL INTELLIGENCE TECHNOLOGY</span>
+
+                    <h1>Welcome to the<br>
+                        <span>Image Recognition System.</span>
+                    </h1>
+
+                    <p>
+                        An AI-powered system designed to identify and recognise
+                        a target person from uploaded images or live webcam
+                        captures using a trained recognition model.
+                    </p>
+
+                    <button class="primary-button" data-go="predict">
+                        Start Recognition <span>→</span>
+                    </button>
+                </div>
+
+                <div class="welcome-visual">
+                    <div class="visual-circle circle-one"></div>
+                    <div class="visual-circle circle-two"></div>
+                    <div class="scan-card">
+                        <div class="scan-icon">◉</div>
+                        <div class="scan-line"></div>
+                        <strong>AI RECOGNITION</strong>
+                        <small>Ready to identify</small>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow purple-text">SYSTEM OVERVIEW</span>
+                    <h2>About the System</h2>
+                    <p>Learn about the purpose and functions of this application.</p>
+                </div>
+            </div>
+
+
+            <div class="info-grid">
+
+                <div class="info-card blue-card">
+                    <div class="info-icon">✦</div>
+                    <h3>Purpose</h3>
+                    <p>
+                        The system uses artificial intelligence and computer
+                        vision to recognise a specific person in an image.
+                    </p>
+                </div>
+
+                <div class="info-card purple-card">
+                    <div class="info-icon">◎</div>
+                    <h3>How It Works</h3>
+                    <p>
+                        A trained YOLO recognition model analyses an image,
+                        identifies objects and checks for the target person.
+                    </p>
+                </div>
+
+                <div class="info-card teal-card">
+                    <div class="info-icon">▣</div>
+                    <h3>Recognition Methods</h3>
+                    <p>
+                        Users can upload an image from their device or use
+                        a webcam to capture and analyse images.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="guide-section">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow orange-text">GETTING STARTED</span>
+                        <h2>How to Use the System</h2>
+                        <p>Follow these simple steps to perform recognition.</p>
+                    </div>
+                </div>
+
+                <div class="steps-grid">
+
+                    <div class="step-card">
+                        <span class="step-number">01</span>
+                        <h3>Open Predict</h3>
+                        <p>Go to the Predict page from the sidebar.</p>
+                    </div>
+
+                    <div class="step-card">
+                        <span class="step-number">02</span>
+                        <h3>Select an Image</h3>
+                        <p>Upload a photograph or choose the webcam option.</p>
+                    </div>
+
+                    <div class="step-card">
+                        <span class="step-number">03</span>
+                        <h3>Run Recognition</h3>
+                        <p>Allow the AI model to analyse the selected image.</p>
+                    </div>
+
+                    <div class="step-card">
+                        <span class="step-number">04</span>
+                        <h3>View Results</h3>
+                        <p>Review the recognition result and confidence score.</p>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- PREDICT PAGE -->
+        <section class="page" id="predict">
+
+            <div class="page-intro">
+                <div>
+                    <span class="eyebrow blue-text">MODEL INFERENCE</span>
+                    <h2>Person Recognition</h2>
+                    <p>Upload an image or use your webcam to recognise the target person.</p>
+                </div>
+                <div class="page-tag">
+                    <span class="status-dot"></span>
+                    AI model ready
+                </div>
+            </div>
+
+            <div class="mode-switch">
+                <button class="mode-button active" data-mode="upload">
+                    Upload Image
+                </button>
+                <button class="mode-button" data-mode="webcam">
+                    Webcam
+                </button>
+            </div>
+
+
+            <!-- IMAGE UPLOAD -->
+            <div class="predict-layout" id="upload-panel">
+
+                <div class="panel upload-panel">
+
+                    <div class="upload-area" id="upload-area">
+                        <input type="file" id="image-input"
+                               accept="image/jpeg,image/png,image/webp"
+                               hidden>
+
+                        <div class="upload-icon">↑</div>
+                        <h3>Choose an image</h3>
+                        <p>Click to browse your device or drag an image here.</p>
+                        <small>JPG, JPEG, PNG, WEBP · Maximum 20 MB</small>
+                    </div>
+
+                    <div class="image-preview" id="image-preview" hidden>
+                        <img id="preview-image" alt="Selected image"><canvas id="preview-overlay" aria-hidden="true"></canvas>
+                        <button class="remove-image" id="remove-image">
+                            Remove image
+                        </button>
+                    </div>
+
+                    <button class="primary-button full-button"
+                            id="upload-predict-button" disabled>
+                        Run Recognition →
+                    </button>
+
+                    <div class="saved-gallery">
+                        <div class="gallery-heading">
+                            <div><h3>Saved Photos</h3><p>Keep sample pictures here for quick testing.</p></div>
+                            <label class="secondary-button gallery-add" for="gallery-input">Add Photos</label>
+                            <input id="gallery-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+                        </div>
+                        <div class="gallery-grid" id="gallery-grid"><p class="gallery-empty">No saved photos yet. Select Add Photos to build your gallery.</p></div>
+                    </div>
+
+                </div>
+
+
+                <div class="panel result-panel">
+                    <div class="panel-heading">
+                        <span class="eyebrow">PREDICTION RESULT</span>
+                        <span class="result-badge" id="result-badge">
+                            WAITING
+                        </span>
+                    </div>
+
+                    <div class="result-content" id="result-content">
+                        <div class="empty-result-icon">✧</div>
+                        <h3>Ready for recognition</h3>
+                        <p>Your recognition result will appear here after analysis.</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- WEBCAM -->
+            <div class="webcam-layout" id="webcam-panel" hidden>
+
+                <div class="panel webcam-panel">
+
+                    <div class="webcam-screen">
+                        <video id="webcam-video" autoplay playsinline muted></video>
+                        <canvas id="webcam-overlay" aria-hidden="true"></canvas>
+                        <canvas id="webcam-canvas" hidden></canvas>
+
+                        <div class="camera-placeholder" id="camera-placeholder">
+                            <div class="upload-icon">◎</div>
+                            <h3>Webcam is not active</h3>
+                            <p>Start your camera to begin recognition.</p>
+                        </div>
+                    </div>
+
+                    <div class="webcam-controls">
+                        <button class="primary-button" id="start-camera">
+                            Start Camera
+                        </button>
+
+                        <button class="secondary-button" id="capture-button" disabled>
+                            Capture & Recognise
+                        </button>
+
+                        <button class="secondary-button" id="continuous-button" disabled>
+                            Start Continuous Recognition
+                        </button>
+
+                        <button class="danger-button" id="stop-camera" disabled>
+                            Stop Camera
+                        </button>
+                    </div>
+
+                    <p class="webcam-note">
+                        Camera access requires permission from your browser.
+                    </p>
+
+                </div>
+
+
+                <div class="panel result-panel">
+                    <div class="panel-heading">
+                        <span class="eyebrow">WEBCAM RESULT</span>
+                        <span class="result-badge" id="webcam-result-badge">
+                            WAITING
+                        </span>
+                    </div>
+
+                    <div class="result-content" id="webcam-result-content">
+                        <div class="empty-result-icon">✧</div>
+                        <h3>Waiting for camera</h3>
+                        <p>Capture an image or start continuous recognition to see the result.</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- HISTORY PAGE -->
+        <section class="page" id="history">
+
+            <div class="page-intro">
+                <div>
+                    <span class="eyebrow purple-text">RECOGNITION RECORDS</span>
+                    <h2>Recognition History</h2>
+                    <p>Review previous image recognition activities.</p>
+                </div>
+
+                <button class="secondary-button" id="refresh-history">
+                    ↻ Refresh
+                </button>
+            </div>
+
+
+            <div class="history-summary">
+                <div class="mini-card">
+                    <span>Total Records</span>
+                    <strong id="history-total">0</strong>
+                </div>
+
+                <div class="mini-card">
+                    <span>Detected</span>
+                    <strong class="green-text" id="history-matches">0</strong>
+                </div>
+
+                <div class="mini-card">
+                    <span>Not Detected</span>
+                    <strong class="red-text" id="history-misses">0</strong>
+                </div>
+            </div>
+
+
+            <div class="panel table-panel">
+                <div class="table-heading">
+                    <div>
+                        <h3>Previous Recognition Activities</h3>
+                        <p>Records saved from image uploads and webcam captures.</p>
+                    </div>
+                </div>
+
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>DATE & TIME</th>
+                                <th>IMAGE</th>
+                                <th>SOURCE</th>
+                                <th>RESULT</th>
+                                <th>CONFIDENCE</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="history-table-body">
+                            <tr>
+                                <td colspan="5" class="empty-table">
+                                    No recognition records available yet.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ANALYTICS PAGE -->
+        <section class="page" id="analytics">
+
+            <div class="page-intro">
+                <div>
+                    <span class="eyebrow teal-text">PERFORMANCE INSIGHTS</span>
+                    <h2>Recognition Analytics</h2>
+                    <p>Explore visual summaries of the system's recognition activity.</p>
+                </div>
+
+                <button class="secondary-button" id="refresh-analytics">
+                    ↻ Refresh
+                </button>
+            </div>
+
+
+            <div class="analytics-summary">
+
+                <div class="analytics-card gradient-blue">
+                    <span>Total Attempts</span>
+                    <strong id="analytics-total">0</strong>
+                    <small>All recognition activities</small>
+                </div>
+
+                <div class="analytics-card gradient-green">
+                    <span>Successful Matches</span>
+                    <strong id="analytics-matches">0</strong>
+                    <small>Target person identified</small>
+                </div>
+
+                <div class="analytics-card gradient-purple">
+                    <span>Unsuccessful Matches</span>
+                    <strong id="analytics-misses">0</strong>
+                    <small>Target person not identified</small>
+                </div>
+
+                <div class="analytics-card gradient-orange">
+                    <span>Average Confidence</span>
+                    <strong id="analytics-confidence">0%</strong>
+                    <small>For successful matches</small>
+                </div>
+
+            </div>
+
+
+            <div class="charts-grid">
+
+                <div class="panel chart-panel">
+                    <div class="chart-title">
+                        <h3>Recognition Results</h3>
+                        <p>Successful and unsuccessful recognition attempts.</p>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="results-chart"></canvas>
+                    </div>
+                </div>
+
+
+                <div class="panel chart-panel">
+                    <div class="chart-title">
+                        <h3>Recognition Sources</h3>
+                        <p>Comparison of uploaded images and webcam captures.</p>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="sources-chart"></canvas>
+                    </div>
+                </div>
+
+
+                <div class="panel chart-panel full-chart">
+                    <div class="chart-title">
+                        <h3>Daily Recognition Activity</h3>
+                        <p>Recognition activities recorded over the last seven days.</p>
+                    </div>
+
+                    <div class="chart-container large-chart">
+                        <canvas id="daily-chart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <footer class="footer">
+            <p>Image Recognition System · AI-powered person recognition</p>
+            <span>Powered by YOLO</span>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="/static/app.js"></script>
+
+</body>
+</html>
