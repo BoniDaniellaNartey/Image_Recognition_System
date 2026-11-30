@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: facial-recognition-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: ULTRALYTICS_ENDPOINT
+        value: https://predict-6b098f2a019e5dccba7136a2-dproatj77a-no.a.run.app/predict
+      - key: ULTRALYTICS_API_KEY
+        sync: false
+      - key: ULTRALYTICS_CONF
+        value: "0.25"
+      - key: TARGET_OBJECT
+        value: Daniella Boni
+      - key: MAX_UPLOAD_MB
+        value: "10"
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: DATABASE_URL
+        sync: false

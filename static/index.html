@@ -1,65 +1,100 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Image Recognition System</title>
+    <title>Facial Recognition System</title>
+    <meta name="description" content="AI-powered Facial and Image Recognition System built with FastAPI and Ultralytics YOLO.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="/static/style.css">
 </head>
-
 <body>
+
+<div class="mobile-overlay" id="mobile-overlay" hidden></div>
 
 <div class="app-layout">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-        <div class="brand">
-            <div class="brand-icon">IR</div>
-            <div class="brand-text">
-                <h2>Image Recognition</h2>
-                <span>Recognition System</span>
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+        <div class="sidebar-top">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                        <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                        <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                        <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                        <circle cx="12" cy="10" r="3"/>
+                        <path d="M7 18a5 5 0 0 1 10 0"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h2>Facial Recognition</h2>
+                    <span>AI Vision System</span>
+                </div>
             </div>
+            <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Close navigation menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
         </div>
 
         <div class="nav-label">MAIN MENU</div>
 
         <nav class="navigation">
-            <button class="nav-link active" data-page="dashboard">
-                <span class="nav-icon">⌂</span>
+            <button class="nav-link active" type="button" data-page="dashboard">
+                <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                </span>
                 <span>Dashboard</span>
             </button>
 
-            <button class="nav-link" data-page="predict">
-                <span class="nav-icon">◎</span>
+            <button class="nav-link" type="button" data-page="predict">
+                <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
+                </span>
                 <span>Predict</span>
             </button>
 
-            <button class="nav-link" data-page="history">
-                <span class="nav-icon">◷</span>
+            <button class="nav-link" type="button" data-page="history">
+                <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                </span>
                 <span>History</span>
             </button>
 
-            <button class="nav-link" data-page="analytics">
-                <span class="nav-icon">▥</span>
+            <button class="nav-link" type="button" data-page="gallery">
+                <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                </span>
+                <span>Gallery</span>
+            </button>
+
+            <button class="nav-link" type="button" data-page="analytics">
+                <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                </span>
                 <span>Analytics</span>
+            </button>
+
+            <button class="nav-link" type="button" data-page="about">
+                <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                </span>
+                <span>About</span>
             </button>
         </nav>
 
         <div class="sidebar-bottom">
             <div class="system-status">
-                <span class="status-dot"></span>
-                <span>Recognition system</span>
+                <span class="status-dot" id="sidebar-status-dot"></span>
+                <span id="sidebar-status-text">Checking model API...</span>
             </div>
-            <p>AI-powered image recognition</p>
+            <p>Ultralytics YOLO Inference</p>
         </div>
-
     </aside>
 
 
@@ -67,223 +102,325 @@
     <main class="main-content">
 
         <header class="topbar">
-            <div>
-                <span class="topbar-caption">IMAGE RECOGNITION SYSTEM</span>
-                <p id="current-date"></p>
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation menu">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div>
+                    <span class="topbar-caption">FACIAL RECOGNITION SYSTEM</span>
+                    <p id="current-date"></p>
+                </div>
             </div>
 
-            <div class="topbar-status">
-                <span class="status-dot"></span>
-                System ready
+            <div class="topbar-actions">
+                <div class="topbar-status" id="topbar-status">
+                    <span class="status-dot" id="topbar-status-dot"></span>
+                    <span id="topbar-status-text">System Ready</span>
+                </div>
             </div>
         </header>
 
+        <!-- GLOBAL NOTIFICATION BANNER / TOASTS -->
+        <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-        <!-- DASHBOARD PAGE -->
+        <!-- =========================================
+             1. DASHBOARD PAGE
+        ========================================== -->
         <section class="page active" id="dashboard">
 
             <div class="welcome-banner">
                 <div class="welcome-content">
-                    <span class="eyebrow">ARTIFICIAL INTELLIGENCE TECHNOLOGY</span>
-
-                    <h1>Welcome to the<br>
-                        <span>Image Recognition System.</span>
-                    </h1>
-
+                    <span class="eyebrow light-eyebrow">ARTIFICIAL INTELLIGENCE & COMPUTER VISION</span>
+                    <h1>Facial Recognition System</h1>
                     <p>
-                        An AI-powered system designed to identify and recognise
-                        a target person from uploaded images or live webcam
-                        captures using a trained recognition model.
+                        Submit uploaded photographs or live webcam captures to our deployed Ultralytics YOLO
+                        inference model for real-time facial and object detection, bounding-box visualisation,
+                        confidence scoring, and persistent recognition analytics.
                     </p>
-
-                    <button class="primary-button" data-go="predict">
-                        Start Recognition <span>→</span>
-                    </button>
+                    <div class="welcome-cta">
+                        <button class="primary-button" type="button" data-go="predict">
+                            <span>Start Recognition</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                        </button>
+                        <button class="ghost-light-button" type="button" data-go="about">
+                            System Overview
+                        </button>
+                    </div>
                 </div>
 
-                <div class="welcome-visual">
+                <div class="welcome-visual" aria-hidden="true">
                     <div class="visual-circle circle-one"></div>
                     <div class="visual-circle circle-two"></div>
                     <div class="scan-card">
-                        <div class="scan-icon">◉</div>
+                        <div class="scan-frame">
+                            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                                <path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                                <circle cx="12" cy="10" r="3"/><path d="M7 18a5 5 0 0 1 10 0"/>
+                            </svg>
+                        </div>
                         <div class="scan-line"></div>
-                        <strong>AI RECOGNITION</strong>
-                        <small>Ready to identify</small>
+                        <strong>YOLO INFERENCE</strong>
+                        <small>Live detection pipeline</small>
                     </div>
                 </div>
             </div>
 
-
+            <!-- STATISTICS CARDS -->
             <div class="section-heading">
                 <div>
-                    <span class="eyebrow purple-text">SYSTEM OVERVIEW</span>
-                    <h2>About the System</h2>
-                    <p>Learn about the purpose and functions of this application.</p>
+                    <span class="eyebrow blue-text">LIVE SYSTEM METRICS</span>
+                    <h2>Recognition Overview</h2>
+                    <p>Real-time statistics computed directly from stored database records.</p>
+                </div>
+                <button class="secondary-button" type="button" id="refresh-dashboard">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                    Refresh
+                </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue-bg">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    </div>
+                    <div class="stat-meta">
+                        <span>Total Predictions</span>
+                        <strong id="stat-total-predictions">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon indigo-bg">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </div>
+                    <div class="stat-meta">
+                        <span>Successful Recognitions</span>
+                        <strong id="stat-successful-recognitions">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green-bg">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M7 18a5 5 0 0 1 10 0"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+                    </div>
+                    <div class="stat-meta">
+                        <span>Objects Detected</span>
+                        <strong class="green-text" id="stat-objects-detected">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon red-bg">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+                    </div>
+                    <div class="stat-meta">
+                        <span>Objects Not Detected</span>
+                        <strong class="red-text" id="stat-objects-not-detected">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon teal-bg">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    </div>
+                    <div class="stat-meta">
+                        <span>Images Uploaded</span>
+                        <strong id="stat-images-uploaded">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon navy-bg">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m23 7-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                    </div>
+                    <div class="stat-meta">
+                        <span>Webcam Recognitions</span>
+                        <strong id="stat-webcam-recognitions">0</strong>
+                    </div>
                 </div>
             </div>
 
-
-            <div class="info-grid">
-
-                <div class="info-card blue-card">
-                    <div class="info-icon">✦</div>
-                    <h3>Purpose</h3>
-                    <p>
-                        The system uses artificial intelligence and computer
-                        vision to recognise a specific person in an image.
-                    </p>
+            <!-- QUICK ACTIONS -->
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow teal-text">WORKFLOW SHORTCUTS</span>
+                    <h2>Quick Actions</h2>
+                    <p>Jump directly to recognition, image upload, saved history, or analytics.</p>
                 </div>
-
-                <div class="info-card purple-card">
-                    <div class="info-icon">◎</div>
-                    <h3>How It Works</h3>
-                    <p>
-                        A trained YOLO recognition model analyses an image,
-                        identifies objects and checks for the target person.
-                    </p>
-                </div>
-
-                <div class="info-card teal-card">
-                    <div class="info-icon">▣</div>
-                    <h3>Recognition Methods</h3>
-                    <p>
-                        Users can upload an image from their device or use
-                        a webcam to capture and analyse images.
-                    </p>
-                </div>
-
             </div>
 
-
-            <div class="guide-section">
-                <div class="section-heading">
+            <div class="quick-actions-grid">
+                <button class="quick-action-card" type="button" data-go="predict" data-predict-mode="webcam">
+                    <div class="qa-icon blue-bg">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
+                    </div>
                     <div>
-                        <span class="eyebrow orange-text">GETTING STARTED</span>
-                        <h2>How to Use the System</h2>
-                        <p>Follow these simple steps to perform recognition.</p>
+                        <strong>New Prediction</strong>
+                        <span>Launch live webcam or camera recognition</span>
                     </div>
+                </button>
+
+                <button class="quick-action-card" type="button" data-go="predict" data-predict-mode="upload">
+                    <div class="qa-icon teal-bg">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    </div>
+                    <div>
+                        <strong>Upload Image</strong>
+                        <span>Submit JPG, PNG, or WEBP files for analysis</span>
+                    </div>
+                </button>
+
+                <button class="quick-action-card" type="button" data-go="history">
+                    <div class="qa-icon indigo-bg">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                    </div>
+                    <div>
+                        <strong>Open History</strong>
+                        <span>Search, inspect, or manage past predictions</span>
+                    </div>
+                </button>
+
+                <button class="quick-action-card" type="button" data-go="analytics">
+                    <div class="qa-icon navy-bg">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                    </div>
+                    <div>
+                        <strong>View Analytics</strong>
+                        <span>Explore detection trends and model statistics</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- RECENT ACTIVITY -->
+            <div class="panel recent-activity-panel">
+                <div class="panel-top-row">
+                    <div>
+                        <span class="eyebrow blue-text">RECENT ACTIVITY</span>
+                        <h3>Latest Recognition Results</h3>
+                        <p>Most recent predictions recorded from uploads and camera captures.</p>
+                    </div>
+                    <button class="secondary-button" type="button" data-go="history">
+                        View Complete History →
+                    </button>
                 </div>
 
-                <div class="steps-grid">
-
-                    <div class="step-card">
-                        <span class="step-number">01</span>
-                        <h3>Open Predict</h3>
-                        <p>Go to the Predict page from the sidebar.</p>
+                <div class="recent-activity-list" id="dashboard-recent-list">
+                    <div class="empty-state">
+                        <p>No recognition activity recorded yet. Submit an image on the Predict page to begin.</p>
                     </div>
-
-                    <div class="step-card">
-                        <span class="step-number">02</span>
-                        <h3>Select an Image</h3>
-                        <p>Upload a photograph or choose the webcam option.</p>
-                    </div>
-
-                    <div class="step-card">
-                        <span class="step-number">03</span>
-                        <h3>Run Recognition</h3>
-                        <p>Allow the AI model to analyse the selected image.</p>
-                    </div>
-
-                    <div class="step-card">
-                        <span class="step-number">04</span>
-                        <h3>View Results</h3>
-                        <p>Review the recognition result and confidence score.</p>
-                    </div>
-
                 </div>
             </div>
 
         </section>
 
 
-        <!-- PREDICT PAGE -->
+        <!-- =========================================
+             2. PREDICT PAGE
+        ========================================== -->
         <section class="page" id="predict">
 
             <div class="page-intro">
                 <div>
                     <span class="eyebrow blue-text">MODEL INFERENCE</span>
-                    <h2>Person Recognition</h2>
-                    <p>Upload an image or use your webcam to recognise the target person.</p>
+                    <h2>Image Recognition</h2>
+                    <p>Upload a photo or capture from your webcam/mobile camera to run real-time AI detection.</p>
                 </div>
-                <div class="page-tag">
+                <div class="page-tag" id="predict-model-tag">
                     <span class="status-dot"></span>
-                    AI model ready
+                    <span>Ultralytics YOLO Ready</span>
                 </div>
             </div>
 
-            <div class="mode-switch">
-                <button class="mode-button active" data-mode="upload">
+            <div class="mode-switch" role="tablist" aria-label="Recognition input method">
+                <button class="mode-button active" type="button" data-mode="upload" role="tab" aria-selected="true">
                     Upload Image
                 </button>
-                <button class="mode-button" data-mode="webcam">
-                    Webcam
+                <button class="mode-button" type="button" data-mode="webcam" role="tab" aria-selected="false">
+                    Webcam / Camera
                 </button>
             </div>
 
-
-            <!-- IMAGE UPLOAD -->
+            <!-- A. IMAGE UPLOAD PANEL -->
             <div class="predict-layout" id="upload-panel">
 
                 <div class="panel upload-panel">
+                    <div class="panel-heading">
+                        <span class="eyebrow">IMAGE SUBMISSION</span>
+                        <span class="helper-pill" id="upload-limit-pill">Max 10 MB · Auto-optimised</span>
+                    </div>
 
-                    <div class="upload-area" id="upload-area">
-                        <input type="file" id="image-input"
-                               accept="image/jpeg,image/png,image/webp"
-                               hidden>
+                    <div class="inline-alert error" id="upload-error-banner" hidden></div>
+                    <div class="inline-alert info" id="upload-info-banner" hidden></div>
 
-                        <div class="upload-icon">↑</div>
-                        <h3>Choose an image</h3>
-                        <p>Click to browse your device or drag an image here.</p>
-                        <small>JPG, JPEG, PNG, WEBP · Maximum 20 MB</small>
+                    <div class="upload-area" id="upload-area" tabindex="0" role="button" aria-label="Click or drag and drop an image to upload">
+                        <input type="file" id="image-input" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+                        <div class="upload-icon" aria-hidden="true">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        </div>
+                        <h3>Select or drag an image here</h3>
+                        <p>Browse from your computer or mobile device.</p>
+                        <small>Supported formats: JPG, JPEG, PNG, WEBP</small>
                     </div>
 
                     <div class="image-preview" id="image-preview" hidden>
-                        <img id="preview-image" alt="Selected image"><canvas id="preview-overlay" aria-hidden="true"></canvas>
-                        <button class="remove-image" id="remove-image">
-                            Remove image
-                        </button>
-                    </div>
-
-                    <button class="primary-button full-button"
-                            id="upload-predict-button" disabled>
-                        Run Recognition →
-                    </button>
-
-                    <div class="saved-gallery">
-                        <div class="gallery-heading">
-                            <div><h3>Saved Photos</h3><p>Keep sample pictures here for quick testing.</p></div>
-                            <label class="secondary-button gallery-add" for="gallery-input">Add Photos</label>
-                            <input id="gallery-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+                        <div class="preview-stage">
+                            <img id="preview-image" alt="Selected image preview">
+                            <canvas id="preview-overlay" aria-hidden="true"></canvas>
                         </div>
-                        <div class="gallery-grid" id="gallery-grid"><p class="gallery-empty">No saved photos yet. Select Add Photos to build your gallery.</p></div>
+                        <div class="preview-file-meta">
+                            <span id="preview-filename">—</span>
+                            <span id="preview-filesize">—</span>
+                        </div>
+                        <div class="preview-actions">
+                            <button class="secondary-button" type="button" id="change-image">
+                                Change Image
+                            </button>
+                            <button class="danger-outline-button" type="button" id="remove-image">
+                                Remove Image
+                            </button>
+                        </div>
                     </div>
 
+                    <button class="primary-button full-button" type="button" id="upload-predict-button" disabled>
+                        <span class="btn-spinner" id="upload-spinner" hidden></span>
+                        <span id="upload-predict-label">Recognise Image</span>
+                    </button>
                 </div>
-
 
                 <div class="panel result-panel">
                     <div class="panel-heading">
-                        <span class="eyebrow">PREDICTION RESULT</span>
-                        <span class="result-badge" id="result-badge">
-                            WAITING
-                        </span>
+                        <span class="eyebrow">PREDICTION RESULTS</span>
+                        <span class="result-badge" id="result-badge">WAITING</span>
                     </div>
 
                     <div class="result-content" id="result-content">
-                        <div class="empty-result-icon">✧</div>
+                        <div class="empty-result-icon">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        </div>
                         <h3>Ready for recognition</h3>
-                        <p>Your recognition result will appear here after analysis.</p>
+                        <p>Upload an image and click <strong>Recognise Image</strong> to view detections, confidence scores, and bounding boxes.</p>
                     </div>
-
                 </div>
 
             </div>
 
-
-            <!-- WEBCAM -->
-            <div class="webcam-layout" id="webcam-panel" hidden>
+            <!-- B. WEBCAM / CAMERA PANEL -->
+            <div class="predict-layout" id="webcam-panel" hidden>
 
                 <div class="panel webcam-panel">
+                    <div class="panel-heading">
+                        <span class="eyebrow">LIVE CAMERA FEED</span>
+                        <div class="camera-facing-group">
+                            <label for="camera-facing" class="sr-only">Camera selection</label>
+                            <select id="camera-facing" class="compact-select" aria-label="Select camera facing mode">
+                                <option value="user">Front Camera</option>
+                                <option value="environment">Rear Camera</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="inline-alert error" id="webcam-error-banner" hidden></div>
 
                     <div class="webcam-screen">
                         <video id="webcam-video" autoplay playsinline muted></video>
@@ -291,51 +428,55 @@
                         <canvas id="webcam-canvas" hidden></canvas>
 
                         <div class="camera-placeholder" id="camera-placeholder">
-                            <div class="upload-icon">◎</div>
-                            <h3>Webcam is not active</h3>
-                            <p>Start your camera to begin recognition.</p>
+                            <div class="upload-icon">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m23 7-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                            </div>
+                            <h3>Camera is inactive</h3>
+                            <p>Click <strong>Start Camera</strong> and allow browser permission to begin.</p>
                         </div>
                     </div>
 
                     <div class="webcam-controls">
-                        <button class="primary-button" id="start-camera">
-                            Start Camera
-                        </button>
+                        <button class="primary-button" type="button" id="start-camera">Start Camera</button>
+                        <button class="secondary-button" type="button" id="capture-button" disabled>Capture Still Image</button>
+                        <button class="secondary-button" type="button" id="continuous-button" disabled>Start Continuous Recognition</button>
+                        <button class="danger-outline-button" type="button" id="stop-camera" disabled>Stop Camera</button>
+                    </div>
 
-                        <button class="secondary-button" id="capture-button" disabled>
-                            Capture & Recognise
-                        </button>
-
-                        <button class="secondary-button" id="continuous-button" disabled>
-                            Start Continuous Recognition
-                        </button>
-
-                        <button class="danger-button" id="stop-camera" disabled>
-                            Stop Camera
+                    <!-- Captured Still Image Preview -->
+                    <div class="captured-preview-box" id="captured-preview-box" hidden>
+                        <div class="panel-heading">
+                            <span class="eyebrow">CAPTURED STILL PREVIEW</span>
+                            <button class="text-link-button" type="button" id="discard-capture">Retake / Clear</button>
+                        </div>
+                        <div class="preview-stage">
+                            <img id="captured-preview-image" alt="Captured webcam snapshot">
+                            <canvas id="captured-preview-overlay" aria-hidden="true"></canvas>
+                        </div>
+                        <button class="primary-button full-button" type="button" id="submit-capture-button">
+                            <span class="btn-spinner" id="capture-spinner" hidden></span>
+                            <span id="submit-capture-label">Recognise Captured Image</span>
                         </button>
                     </div>
 
                     <p class="webcam-note">
-                        Camera access requires permission from your browser.
+                        Camera access requires browser permission on localhost or HTTPS. Streams stop automatically when you leave this page.
                     </p>
-
                 </div>
-
 
                 <div class="panel result-panel">
                     <div class="panel-heading">
-                        <span class="eyebrow">WEBCAM RESULT</span>
-                        <span class="result-badge" id="webcam-result-badge">
-                            WAITING
-                        </span>
+                        <span class="eyebrow">CAMERA PREDICTION RESULTS</span>
+                        <span class="result-badge" id="webcam-result-badge">WAITING</span>
                     </div>
 
                     <div class="result-content" id="webcam-result-content">
-                        <div class="empty-result-icon">✧</div>
+                        <div class="empty-result-icon">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m23 7-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                        </div>
                         <h3>Waiting for camera</h3>
-                        <p>Capture an image or start continuous recognition to see the result.</p>
+                        <p>Start your camera to capture a still photo or run continuous recognition.</p>
                     </div>
-
                 </div>
 
             </div>
@@ -343,172 +484,384 @@
         </section>
 
 
-        <!-- HISTORY PAGE -->
+        <!-- =========================================
+             3. HISTORY PAGE
+        ========================================== -->
         <section class="page" id="history">
 
             <div class="page-intro">
                 <div>
-                    <span class="eyebrow purple-text">RECOGNITION RECORDS</span>
+                    <span class="eyebrow blue-text">PREDICTION LOGS</span>
                     <h2>Recognition History</h2>
-                    <p>Review previous image recognition activities.</p>
+                    <p>Search, filter, inspect, and manage all saved AI recognition records.</p>
                 </div>
-
-                <button class="secondary-button" id="refresh-history">
-                    ↻ Refresh
-                </button>
+                <div class="page-actions">
+                    <button class="secondary-button" type="button" id="refresh-history">↻ Refresh</button>
+                    <button class="danger-outline-button" type="button" id="clear-history-button">Clear History</button>
+                </div>
             </div>
-
 
             <div class="history-summary">
                 <div class="mini-card">
                     <span>Total Records</span>
                     <strong id="history-total">0</strong>
                 </div>
-
                 <div class="mini-card">
-                    <span>Detected</span>
+                    <span>Object Detected</span>
                     <strong class="green-text" id="history-matches">0</strong>
                 </div>
-
                 <div class="mini-card">
-                    <span>Not Detected</span>
+                    <span>Object Not Detected</span>
                     <strong class="red-text" id="history-misses">0</strong>
                 </div>
             </div>
 
-
-            <div class="panel table-panel">
-                <div class="table-heading">
-                    <div>
-                        <h3>Previous Recognition Activities</h3>
-                        <p>Records saved from image uploads and webcam captures.</p>
+            <!-- FILTERS BAR -->
+            <div class="panel filter-panel">
+                <div class="filter-grid">
+                    <div class="filter-field">
+                        <label for="history-search">Search</label>
+                        <input type="search" id="history-search" placeholder="Filename, class, or ID...">
+                    </div>
+                    <div class="filter-field">
+                        <label for="history-result-filter">Prediction Result</label>
+                        <select id="history-result-filter">
+                            <option value="all">All Results</option>
+                            <option value="detected">Object Detected</option>
+                            <option value="not_detected">Object Not Detected</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label for="history-source-filter">Source</label>
+                        <select id="history-source-filter">
+                            <option value="all">All Sources</option>
+                            <option value="upload">Image Upload</option>
+                            <option value="webcam">Webcam</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label for="history-date-from">From Date</label>
+                        <input type="date" id="history-date-from">
+                    </div>
+                    <div class="filter-field">
+                        <label for="history-date-to">To Date</label>
+                        <input type="date" id="history-date-to">
+                    </div>
+                    <div class="filter-actions">
+                        <button class="secondary-button" type="button" id="history-reset-filters">Reset</button>
                     </div>
                 </div>
+            </div>
 
+            <div class="panel table-panel">
                 <div class="table-scroll">
                     <table>
                         <thead>
                             <tr>
-                                <th>DATE & TIME</th>
+                                <th>ID</th>
                                 <th>IMAGE</th>
-                                <th>SOURCE</th>
+                                <th>FILENAME</th>
                                 <th>RESULT</th>
+                                <th>DETECTED OBJECTS</th>
                                 <th>CONFIDENCE</th>
+                                <th>DATE & TIME</th>
+                                <th>SOURCE</th>
+                                <th>ACTIONS</th>
                             </tr>
                         </thead>
-
                         <tbody id="history-table-body">
                             <tr>
-                                <td colspan="5" class="empty-table">
-                                    No recognition records available yet.
-                                </td>
+                                <td colspan="9" class="empty-table">Loading recognition records...</td>
                             </tr>
                         </tbody>
                     </table>
+                </div>
+
+                <div class="pagination-bar" id="history-pagination" hidden>
+                    <span class="pagination-info" id="history-page-info">Showing 0 records</span>
+                    <div class="pagination-buttons" id="history-page-buttons"></div>
                 </div>
             </div>
 
         </section>
 
 
-        <!-- ANALYTICS PAGE -->
+        <!-- =========================================
+             4. GALLERY PAGE
+        ========================================== -->
+        <section class="page" id="gallery">
+
+            <div class="page-intro">
+                <div>
+                    <span class="eyebrow blue-text">IMAGE REPOSITORY</span>
+                    <h2>Image Gallery</h2>
+                    <p>Browse stored images submitted for recognition or upload reference photos for quick testing.</p>
+                </div>
+                <div class="page-actions">
+                    <label class="primary-button" for="gallery-upload-input" tabindex="0">
+                        + Upload Image
+                    </label>
+                    <input id="gallery-upload-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
+                    <button class="secondary-button" type="button" id="refresh-gallery">↻ Refresh</button>
+                </div>
+            </div>
+
+            <div class="panel filter-panel">
+                <div class="filter-grid gallery-filters">
+                    <div class="filter-field">
+                        <label for="gallery-search">Search Gallery</label>
+                        <input type="search" id="gallery-search" placeholder="Search filename or detected class...">
+                    </div>
+                    <div class="filter-field">
+                        <label for="gallery-result-filter">Recognition Result</label>
+                        <select id="gallery-result-filter">
+                            <option value="all">All Results</option>
+                            <option value="detected">Object Detected</option>
+                            <option value="not_detected">Object Not Detected</option>
+                            <option value="unanalysed">Unanalysed</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label for="gallery-source-filter">Source</label>
+                        <select id="gallery-source-filter">
+                            <option value="all">All Sources</option>
+                            <option value="upload">Image Upload</option>
+                            <option value="webcam">Webcam</option>
+                            <option value="gallery">Gallery Upload</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="secondary-button" type="button" id="gallery-reset-filters">Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gallery-page-grid" id="gallery-page-grid">
+                <div class="empty-state"><p>Loading gallery images...</p></div>
+            </div>
+
+        </section>
+
+
+        <!-- =========================================
+             5. ANALYTICS PAGE
+        ========================================== -->
         <section class="page" id="analytics">
 
             <div class="page-intro">
                 <div>
                     <span class="eyebrow teal-text">PERFORMANCE INSIGHTS</span>
                     <h2>Recognition Analytics</h2>
-                    <p>Explore visual summaries of the system's recognition activity.</p>
+                    <p>Visualise detection outcomes, submission channels, class frequencies, and activity over time.</p>
                 </div>
-
-                <button class="secondary-button" id="refresh-analytics">
-                    ↻ Refresh
-                </button>
+                <div class="page-actions">
+                    <div class="period-switch" role="group" aria-label="Activity timeframe">
+                        <button class="period-button active" type="button" data-period="daily">Daily</button>
+                        <button class="period-button" type="button" data-period="weekly">Weekly</button>
+                        <button class="period-button" type="button" data-period="monthly">Monthly</button>
+                    </div>
+                    <button class="secondary-button" type="button" id="refresh-analytics">↻ Refresh</button>
+                </div>
             </div>
-
 
             <div class="analytics-summary">
-
-                <div class="analytics-card gradient-blue">
+                <div class="analytics-card gradient-navy">
                     <span>Total Attempts</span>
                     <strong id="analytics-total">0</strong>
-                    <small>All recognition activities</small>
+                    <small>All recorded predictions</small>
                 </div>
-
                 <div class="analytics-card gradient-green">
-                    <span>Successful Matches</span>
+                    <span>Objects Detected</span>
                     <strong id="analytics-matches">0</strong>
-                    <small>Target person identified</small>
+                    <small id="analytics-rate">0% detection rate</small>
                 </div>
-
-                <div class="analytics-card gradient-purple">
-                    <span>Unsuccessful Matches</span>
+                <div class="analytics-card gradient-red">
+                    <span>Not Detected</span>
                     <strong id="analytics-misses">0</strong>
-                    <small>Target person not identified</small>
+                    <small>No target detections</small>
                 </div>
-
-                <div class="analytics-card gradient-orange">
+                <div class="analytics-card gradient-blue">
                     <span>Average Confidence</span>
-                    <strong id="analytics-confidence">0%</strong>
-                    <small>For successful matches</small>
+                    <strong id="analytics-confidence">N/A</strong>
+                    <small>Across positive detections</small>
                 </div>
-
             </div>
 
-
             <div class="charts-grid">
-
                 <div class="panel chart-panel">
                     <div class="chart-title">
-                        <h3>Recognition Results</h3>
-                        <p>Successful and unsuccessful recognition attempts.</p>
+                        <h3>Detected vs Not Detected</h3>
+                        <p>Proportion of positive detections against non-detections.</p>
                     </div>
-
                     <div class="chart-container">
                         <canvas id="results-chart"></canvas>
                     </div>
                 </div>
 
-
                 <div class="panel chart-panel">
                     <div class="chart-title">
-                        <h3>Recognition Sources</h3>
-                        <p>Comparison of uploaded images and webcam captures.</p>
+                        <h3>Upload vs Webcam Recognition</h3>
+                        <p>Distribution of recognition sources used.</p>
                     </div>
-
                     <div class="chart-container">
                         <canvas id="sources-chart"></canvas>
                     </div>
                 </div>
 
-
                 <div class="panel chart-panel full-chart">
                     <div class="chart-title">
-                        <h3>Daily Recognition Activity</h3>
-                        <p>Recognition activities recorded over the last seven days.</p>
+                        <h3 id="timeline-chart-title">Daily Recognition Activity</h3>
+                        <p id="timeline-chart-subtitle">Prediction volume and detection outcomes over recent days.</p>
                     </div>
-
                     <div class="chart-container large-chart">
                         <canvas id="daily-chart"></canvas>
                     </div>
                 </div>
 
+                <div class="panel chart-panel full-chart">
+                    <div class="chart-title">
+                        <h3>Most Frequently Detected Objects / Classes</h3>
+                        <p>Real class frequency aggregated from stored model predictions.</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="classes-chart"></canvas>
+                    </div>
+                </div>
             </div>
 
         </section>
 
 
+        <!-- =========================================
+             6. ABOUT PAGE
+        ========================================== -->
+        <section class="page" id="about">
+
+            <div class="page-intro">
+                <div>
+                    <span class="eyebrow blue-text">PROJECT DOCUMENTATION</span>
+                    <h2>About Facial Recognition System</h2>
+                    <p>Architecture, machine learning model integration, and academic overview.</p>
+                </div>
+            </div>
+
+            <div class="panel about-hero-panel">
+                <span class="eyebrow blue-text">PURPOSE & SCOPE</span>
+                <h3>AI-Powered Facial & Object Recognition Platform</h3>
+                <p>
+                    The <strong>Facial Recognition System</strong> is an academic and production-ready web application
+                    designed to demonstrate end-to-end computer vision deployment. Users can submit images via file
+                    upload or live device camera/webcam, receive real-time object detection predictions with bounding-box
+                    visualisation and confidence scores, and review persistent history and analytics.
+                </p>
+            </div>
+
+            <div class="about-grid">
+                <div class="panel about-card">
+                    <span class="eyebrow teal-text">HOW IT WORKS</span>
+                    <h3>Recognition Pipeline</h3>
+                    <ol class="about-steps">
+                        <li><strong>Image Acquisition:</strong> Users upload JPG/PNG/WEBP files or capture frames via WebRTC camera streams.</li>
+                        <li><strong>Client Optimisation:</strong> Oversized images are validated and compressed cleanly in-browser to prevent upload errors.</li>
+                        <li><strong>Secure Backend Relay:</strong> FastAPI validates the binary image signature and forwards it to the authenticated Ultralytics YOLO inference API.</li>
+                        <li><strong>Visualisation & Storage:</strong> Returned classes, confidence scores, and bounding-box coordinates are rendered and saved to the database.</li>
+                    </ol>
+                </div>
+
+                <div class="panel about-card">
+                    <span class="eyebrow blue-text">MACHINE LEARNING MODEL</span>
+                    <h3>Ultralytics YOLO Inference</h3>
+                    <p>
+                        Predictions are generated exclusively by a trained <strong>Ultralytics YOLO</strong> object detection
+                        model hosted on a dedicated Cloud Run inference endpoint. No predictions, confidence scores, or
+                        bounding boxes are hardcoded or simulated.
+                    </p>
+                    <ul class="about-list">
+                        <li><strong>Task:</strong> Object / Facial Detection (<code>detect</code>)</li>
+                        <li><strong>Outputs:</strong> Class labels, confidence scores, and <code>(x1, y1, x2, y2)</code> bounding coordinates</li>
+                        <li><strong>Security:</strong> Inference API keys are stored strictly in server environment variables</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-top-row">
+                    <div>
+                        <span class="eyebrow blue-text">TECHNOLOGY STACK</span>
+                        <h3>Core Technologies Used</h3>
+                    </div>
+                </div>
+                <div class="tech-grid">
+                    <div class="tech-card">
+                        <strong>FastAPI & Uvicorn</strong>
+                        <span>High-performance Python REST API backend with strict request validation and CORS control.</span>
+                    </div>
+                    <div class="tech-card">
+                        <strong>Ultralytics YOLO API</strong>
+                        <span>Deployed neural network inference service for real-time facial/object detection.</span>
+                    </div>
+                    <div class="tech-card">
+                        <strong>SQLite & PostgreSQL</strong>
+                        <span>Relational persistence layer supporting local development and cloud production databases.</span>
+                    </div>
+                    <div class="tech-card">
+                        <strong>Responsive Web UI & Chart.js</strong>
+                        <span>Clean HTML5, CSS3, Canvas image compression, WebRTC camera API, and live analytics charts.</span>
+                    </div>
+                    <div class="tech-card">
+                        <strong>Vercel & Cloud Hosting</strong>
+                        <span>HTTPS web hosting with mobile-first responsiveness and environment-based configuration.</span>
+                    </div>
+                    <div class="tech-card">
+                        <strong>Android WebView Wrapper</strong>
+                        <span>Native Android APK container with camera & file-picker permissions for mobile use.</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
         <footer class="footer">
-            <p>Image Recognition System · AI-powered person recognition</p>
-            <span>Powered by YOLO</span>
+            <p>Facial Recognition System · Academic Machine Learning Web Application</p>
+            <span>FastAPI · Ultralytics YOLO</span>
         </footer>
 
     </main>
 
 </div>
 
+<!-- DETAIL MODAL -->
+<div class="modal-backdrop" id="detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <span class="eyebrow blue-text" id="modal-eyebrow">RECORD DETAILS</span>
+                <h3 id="modal-title">Recognition Details</h3>
+            </div>
+            <button class="modal-close" id="modal-close" type="button" aria-label="Close modal">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+    </div>
+</div>
+
+<!-- CONFIRMATION MODAL -->
+<div class="modal-backdrop" id="confirm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card confirm-card">
+        <div class="modal-header">
+            <h3 id="confirm-title">Confirm Action</h3>
+        </div>
+        <p class="confirm-message" id="confirm-message">Are you sure?</p>
+        <div class="confirm-actions">
+            <button class="secondary-button" type="button" id="confirm-cancel">Cancel</button>
+            <button class="danger-button" type="button" id="confirm-accept">Confirm</button>
+        </div>
+    </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="/static/config.js"></script>
 <script src="/static/app.js"></script>
 
 </body>

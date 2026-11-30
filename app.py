@@ -1,329 +1,316 @@
+"""FastAPI backend for the Facial Recognition System web application."""
 
-import os
-import json
-import sqlite3
-import uuid
-from datetime import datetime
+from __future__ import annotations
+
 from pathlib import Path
+from typing import Optional
 
-import requests
-from fastapi import FastAPI, UploadFile, File, HTTPException, Form
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-
-BASE_DIR = Path(__file__).resolve().parent
-STATIC_DIR = BASE_DIR / "static"
-GALLERY_DIR = STATIC_DIR / "gallery"
-GALLERY_DIR.mkdir(parents=True, exist_ok=True)
-DATABASE = BASE_DIR / "recognition_history.db"
-
-API_URL = (
-    "https://predict-6b098f2a019e5dccba7136a2-"
-    "dproatj77a-no.a.run.app/predict"
+from backend.config import (
+    CORS_ORIGINS,
+    MAX_UPLOAD_MB,
+    STATIC_DIR,
+    TARGET_OBJECT,
+    ULTRALYTICS_API_KEY,
+    ULTRALYTICS_ENDPOINT,
+)
+from backend.database import (
+    clear_all_history,
+    create_gallery_only_image,
+    delete_gallery_by_id_or_name,
+    delete_history_by_id,
+    get_analytics_data,
+    get_dashboard_data,
+    get_gallery_by_id,
+    get_history_by_id,
+    get_image_record,
+    get_storage_mode,
+    init_db,
+    query_gallery,
+    query_history,
+    save_prediction_record,
+)
+from backend.ml_client import InferenceServiceError, run_yolo_inference
+from backend.storage import (
+    ImageValidationError,
+    read_image_bytes,
+    save_image_to_disk,
+    validate_and_prepare_image,
 )
 
-TARGET_PERSON = "Daniella Boni"
+init_db()
 
-app = FastAPI(title="Image Recognition System")
+app = FastAPI(
+    title="Facial Recognition System API",
+    description="Backend API for AI-powered facial and object recognition using Ultralytics YOLO.",
+    version="2.0.0",
+)
 
-app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
-
-def get_connection():
-    connection = sqlite3.connect(DATABASE)
-    connection.row_factory = sqlite3.Row
-    return connection
-
-
-def initialise_database():
-    with get_connection() as connection:
-        connection.execute("""
-            CREATE TABLE IF NOT EXISTS recognition_history (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                created_at TEXT NOT NULL,
-                filename TEXT,
-                source TEXT,
-                detected INTEGER,
-                confidence REAL,
-                detections_json TEXT
-            )
-        """)
-        connection.commit()
+if STATIC_DIR.is_dir():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
-initialise_database()
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Return structured JSON errors without leaking internal details."""
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "An unexpected server error occurred. Please try again."},
+    )
 
 
-@app.get("/")
-async def home():
-    return FileResponse(STATIC_DIR / "index.html")
+@app.get("/", include_in_schema=False)
+async def serve_index() -> FileResponse:
+    index_path = STATIC_DIR / "index.html"
+    if not index_path.is_file():
+        raise HTTPException(status_code=404, detail="Frontend entry point not found.")
+    return FileResponse(index_path)
 
 
-@app.get("/api/gallery")
-async def get_gallery():
-    allowed = {".jpg", ".jpeg", ".png", ".webp"}
-    images = [
-        {"name": path.name, "url": f"/static/gallery/{path.name}"}
-        for path in sorted(GALLERY_DIR.iterdir())
-        if path.is_file() and path.suffix.lower() in allowed
-    ]
-    return {"images": images}
+@app.get("/api/health")
+async def health_check() -> dict:
+    return {
+        "status": "ok",
+        "model_configured": bool(ULTRALYTICS_API_KEY and ULTRALYTICS_ENDPOINT),
+        "storage": get_storage_mode(),
+        "max_upload_mb": MAX_UPLOAD_MB,
+    }
 
 
-@app.post("/api/gallery")
-async def add_gallery_image(file: UploadFile = File(...)):
-    allowed = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
-    extension = allowed.get(file.content_type)
-    if not extension:
-        raise HTTPException(status_code=400, detail="Choose a JPG, PNG or WEBP image.")
-    content = await file.read()
-    if not content or len(content) > 20 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="Image must be non-empty and no larger than 20 MB.")
-    safe_name = f"{uuid.uuid4().hex}{extension}"
-    (GALLERY_DIR / safe_name).write_bytes(content)
-    return {"name": safe_name, "url": f"/static/gallery/{safe_name}"}
+@app.get("/api/config")
+async def public_config() -> dict:
+    return {
+        "app_name": "Facial Recognition System",
+        "target_object": TARGET_OBJECT,
+        "max_upload_mb": MAX_UPLOAD_MB,
+        "allowed_formats": ["JPG", "JPEG", "PNG", "WEBP"],
+        "model_configured": bool(ULTRALYTICS_API_KEY),
+    }
 
 
-@app.delete("/api/gallery/{filename}")
-async def delete_gallery_image(filename: str):
-    # Only allow deleting a single image file from the gallery directory.
-    safe_name = Path(filename).name
-    if safe_name != filename or Path(safe_name).suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
-        raise HTTPException(status_code=400, detail="Invalid photo name.")
-    image_path = GALLERY_DIR / safe_name
-    if not image_path.is_file():
-        raise HTTPException(status_code=404, detail="Saved photo was not found.")
-    image_path.unlink()
-    return {"deleted": True, "name": safe_name}
-
-
-def extract_detections(data):
-    """Extract class, confidence and bounding-box coordinates from common YOLO JSON shapes."""
-    detections = []
-
-    def parse_box(item):
-        # Common Ultralytics formats: box={x1,y1,x2,y2}, bbox=[x1,y1,x2,y2],
-        # or xyxy=[x1,y1,x2,y2].
-        for key in ("box", "bbox", "xyxy"):
-            value = item.get(key)
-            if isinstance(value, dict):
-                coords = [value.get(k) for k in ("x1", "y1", "x2", "y2")]
-                if all(v is not None for v in coords):
-                    return [float(v) for v in coords]
-                # Some APIs use x/y/width/height.
-                if all(value.get(k) is not None for k in ("x", "y", "width", "height")):
-                    x, y, w, h = (float(value[k]) for k in ("x", "y", "width", "height"))
-                    return [x, y, x + w, y + h]
-            elif isinstance(value, (list, tuple)) and len(value) >= 4:
-                return [float(v) for v in value[:4]]
-        return None
-
-    def walk(item):
-        if isinstance(item, dict):
-            name = item.get("name") or item.get("class_name") or item.get("label")
-            confidence = item.get("confidence", item.get("conf", item.get("score", 0)))
-            if name is not None:
-                try:
-                    score = float(confidence or 0)
-                    if score > 1:
-                        score /= 100
-                except (TypeError, ValueError):
-                    score = 0
-                detection = {"name": str(name), "confidence": score}
-                try:
-                    box = parse_box(item)
-                except (TypeError, ValueError):
-                    box = None
-                if box:
-                    detection["box"] = box
-                detections.append(detection)
-            for value in item.values():
-                if isinstance(value, (dict, list)):
-                    walk(value)
-        elif isinstance(item, list):
-            for value in item:
-                walk(value)
-
-    walk(data)
-    unique, seen = [], set()
-    for item in detections:
-        key = (item["name"].lower(), round(item["confidence"], 4), tuple(item.get("box", [])))
-        if key not in seen:
-            seen.add(key)
-            unique.append(item)
-    return unique
+@app.get("/api/dashboard")
+async def dashboard_summary() -> dict:
+    return get_dashboard_data()
 
 
 @app.post("/api/predict")
-async def predict(
+async def predict_image(
     file: UploadFile = File(...),
-    source_type: str = Form("upload")
-):
-    api_key = os.getenv("ULTRALYTICS_API_KEY")
-
-    if not api_key:
-        raise HTTPException(
-            status_code=500,
-            detail="Ultralytics API key is not configured."
-        )
-
-    allowed_types = [
-        "image/jpeg",
-        "image/png",
-        "image/webp",
-        "image/jpg"
-    ]
-
-    if file.content_type not in allowed_types:
-        raise HTTPException(
-            status_code=400,
-            detail="Please upload a JPG, JPEG, PNG or WEBP image."
-        )
-
-    image_bytes = await file.read()
-
-    if not image_bytes:
-        raise HTTPException(status_code=400, detail="The image is empty.")
-
-    if len(image_bytes) > 20 * 1024 * 1024:
-        raise HTTPException(
-            status_code=400,
-            detail="The image must not exceed 20 MB."
-        )
+    source_type: str = Form("upload"),
+) -> dict:
+    normalized_source = "webcam" if source_type.strip().lower() == "webcam" else "upload"
+    raw_bytes = await file.read()
 
     try:
-        response = requests.post(
-            API_URL,
-            headers={
-                "Authorization": f"Bearer {api_key}"
-            },
-            files={
-                "file": (
-                    file.filename or "image.jpg",
-                    image_bytes,
-                    file.content_type
-                )
-            },
-            data={
-                "conf": 0.25,
-                "names": "true"
-            },
-            timeout=90
+        raw_bytes, display_name, storage_name, mime_type, web_b64 = validate_and_prepare_image(
+            raw_bytes=raw_bytes,
+            filename=file.filename,
+            content_type=file.content_type,
         )
+    except ImageValidationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
-        response.raise_for_status()
-        result = response.json()
+    try:
+        inference = run_yolo_inference(raw_bytes, display_name, mime_type)
+    except InferenceServiceError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
-    except requests.exceptions.RequestException as error:
-        raise HTTPException(
-            status_code=502,
-            detail=f"Recognition service error: {str(error)}"
-        )
+    save_image_to_disk(storage_name, raw_bytes)
 
-    detections = extract_detections(result)
+    detections = inference["detections"]
+    detected_classes = list(dict.fromkeys(item["name"] for item in detections if item.get("name")))
+    detected = len(detections) > 0
 
-    matches = [
+    target_matches = [
         item for item in detections
-        if item["name"].strip().lower() == TARGET_PERSON.lower()
+        if item.get("name", "").strip().lower() == TARGET_OBJECT.lower()
     ]
+    target_detected = len(target_matches) > 0
 
-    detected = len(matches) > 0
+    conf_values = [
+        float(item["confidence"])
+        for item in (target_matches or detections)
+        if item.get("confidence") is not None
+    ]
+    top_confidence = max(conf_values) if conf_values else None
 
-    confidence = (
-        max(item["confidence"] for item in matches)
-        if matches else 0
+    model_metadata = {
+        "shape": inference.get("image_shape"),
+        "speed": inference.get("speed"),
+        **inference.get("metadata", {}),
+    }
+
+    history_id, gallery_id, created_at = save_prediction_record(
+        filename=display_name,
+        storage_ref=storage_name,
+        source=normalized_source,
+        status="completed",
+        detected=detected,
+        detected_classes=detected_classes,
+        confidence=top_confidence,
+        detections=detections,
+        model_metadata=model_metadata,
+        image_mime=mime_type,
+        file_size=len(raw_bytes),
+        image_data_b64=web_b64,
     )
 
-    created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-    with get_connection() as connection:
-        cursor = connection.execute("""
-            INSERT INTO recognition_history
-            (created_at, filename, source, detected, confidence, detections_json)
-            VALUES (?, ?, ?, ?, ?, ?)
-        """, (
-            created_at,
-            file.filename or "captured-image.jpg",
-            source_type,
-            1 if detected else 0,
-            confidence,
-            json.dumps(detections)
-        ))
-        record_id = cursor.lastrowid
-        connection.commit()
+    if detected:
+        summary_label = f"Object detected ({', '.join(detected_classes)})"
+    else:
+        summary_label = "Object not detected"
 
     return {
-        "id": record_id,
+        "id": history_id,
+        "gallery_id": gallery_id,
+        "status": "completed",
         "detected": detected,
-        "person": TARGET_PERSON if detected else None,
-        "confidence": confidence,
+        "target_detected": target_detected,
+        "detected_classes": detected_classes,
+        "confidence": top_confidence,
         "detections": detections,
-        "message": (
-            f"{TARGET_PERSON} detected."
-            if detected else
-            f"{TARGET_PERSON} was not detected."
-        ),
-        "created_at": created_at
+        "image_shape": inference.get("image_shape"),
+        "speed": inference.get("speed"),
+        "model_metadata": model_metadata,
+        "filename": display_name,
+        "source": normalized_source,
+        "image_url": f"/api/images/{storage_name}",
+        "created_at": created_at,
+        "message": summary_label,
     }
 
 
 @app.get("/api/history")
-async def history():
-    with get_connection() as connection:
-        rows = connection.execute("""
-            SELECT * FROM recognition_history
-            ORDER BY id DESC
-        """).fetchall()
+async def list_history(
+    search: str = Query("", max_length=100),
+    result: str = Query("all"),
+    source: str = Query("all"),
+    date_from: str = Query(""),
+    date_to: str = Query(""),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(10, ge=1, le=50),
+) -> dict:
+    return query_history(
+        search=search,
+        result=result,
+        source=source,
+        date_from=date_from,
+        date_to=date_to,
+        page=page,
+        page_size=page_size,
+    )
 
-    records = []
 
-    for row in rows:
-        record = dict(row)
-        record["detections"] = json.loads(
-            record.pop("detections_json") or "[]"
+@app.get("/api/history/{record_id}")
+async def get_history_detail(record_id: int) -> dict:
+    record = get_history_by_id(record_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Prediction record not found.")
+    return {"record": record}
+
+
+@app.delete("/api/history/{record_id}")
+async def remove_history_record(record_id: int) -> dict:
+    deleted = delete_history_by_id(record_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Prediction record not found.")
+    return {"deleted": True, "id": record_id}
+
+
+@app.delete("/api/history")
+async def clear_history_records(confirm: bool = Query(False)) -> dict:
+    if not confirm:
+        raise HTTPException(
+            status_code=400,
+            detail="Confirmation required to clear prediction history (?confirm=true).",
         )
-        records.append(record)
+    count = clear_all_history()
+    return {"cleared": True, "deleted_count": count}
 
-    return {"records": records}
+
+@app.get("/api/gallery")
+async def list_gallery_items(
+    search: str = Query("", max_length=100),
+    result: str = Query("all"),
+    source: str = Query("all"),
+) -> dict:
+    items = query_gallery(search=search, result=result, source=source)
+    return {"images": items, "total": len(items)}
+
+
+@app.get("/api/gallery/{item_id}")
+async def get_gallery_detail(item_id: int) -> dict:
+    item = get_gallery_by_id(item_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="Gallery image not found.")
+    return {"image": item}
+
+
+@app.post("/api/gallery")
+async def upload_gallery_image(file: UploadFile = File(...)) -> dict:
+    raw_bytes = await file.read()
+    try:
+        raw_bytes, display_name, storage_name, mime_type, web_b64 = validate_and_prepare_image(
+            raw_bytes=raw_bytes,
+            filename=file.filename,
+            content_type=file.content_type,
+        )
+    except ImageValidationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+    save_image_to_disk(storage_name, raw_bytes)
+    item = create_gallery_only_image(
+        filename=display_name,
+        storage_name=storage_name,
+        mime_type=mime_type,
+        file_size=len(raw_bytes),
+        image_data_b64=web_b64,
+    )
+    return {"image": item}
+
+
+@app.delete("/api/gallery/{identifier}")
+async def remove_gallery_image(identifier: str) -> dict:
+    deleted = delete_gallery_by_id_or_name(identifier)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Gallery image not found.")
+    return {"deleted": True, "identifier": identifier}
+
+
+@app.get("/api/images/{storage_name}")
+async def serve_stored_image(storage_name: str) -> Response:
+    safe_name = Path(storage_name).name
+    if safe_name != storage_name:
+        raise HTTPException(status_code=400, detail="Invalid image reference.")
+
+    record = get_image_record(safe_name)
+    mime_type = record[0] if record else "image/jpeg"
+    fallback_b64 = record[1] if record else None
+
+    raw_bytes = read_image_bytes(safe_name, fallback_b64)
+    if not raw_bytes:
+        raise HTTPException(status_code=404, detail="Image not found.")
+
+    return Response(
+        content=raw_bytes,
+        media_type=mime_type,
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
 
 
 @app.get("/api/analytics")
-async def analytics():
-    with get_connection() as connection:
-        totals = connection.execute("""
-            SELECT
-                COUNT(*) AS total,
-                SUM(CASE WHEN detected = 1 THEN 1 ELSE 0 END) AS matches,
-                SUM(CASE WHEN detected = 0 THEN 1 ELSE 0 END) AS misses,
-                SUM(CASE WHEN source = 'upload' THEN 1 ELSE 0 END) AS uploads,
-                SUM(CASE WHEN source = 'webcam' THEN 1 ELSE 0 END) AS webcam,
-                AVG(CASE WHEN detected = 1 THEN confidence END) AS average_confidence
-            FROM recognition_history
-        """).fetchone()
-
-        daily = connection.execute("""
-            SELECT
-                DATE(created_at) AS day,
-                COUNT(*) AS total,
-                SUM(CASE WHEN detected = 1 THEN 1 ELSE 0 END) AS matches,
-                SUM(CASE WHEN detected = 0 THEN 1 ELSE 0 END) AS misses
-            FROM recognition_history
-            GROUP BY DATE(created_at)
-            ORDER BY day DESC
-            LIMIT 7
-        """).fetchall()
-
-    summary = dict(totals)
-
-    for key in ["total", "matches", "misses", "uploads", "webcam"]:
-        summary[key] = summary[key] or 0
-
-    summary["average_confidence"] = (
-        summary["average_confidence"] or 0
-    )
-
-    return {
-        "summary": summary,
-        "daily": [dict(row) for row in reversed(daily)]
-    }
+async def analytics_summary(period: str = Query("daily")) -> dict:
+    normalized = period if period in ("daily", "weekly", "monthly") else "daily"
+    return get_analytics_data(normalized)
