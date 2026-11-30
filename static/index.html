@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Facial Recognition System</title>
     <meta name="description" content="AI-powered Facial and Image Recognition System built with FastAPI and Ultralytics YOLO.">
+    <link rel="manifest" href="/static/manifest.webmanifest">
+<meta name="theme-color" content="#142b52">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -863,6 +866,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="/static/config.js"></script>
 <script src="/static/app.js"></script>
+    <script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/static/sw.js")
+            .then(() => console.log("PWA service worker registered"))
+            .catch(error => console.error("Service worker error:", error));
+    });
+}
+</script>
 
 </body>
 </html>
