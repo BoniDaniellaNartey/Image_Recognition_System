@@ -1,0 +1,19 @@
+{
+  "name": "Image Recognition System",
+  "short_name": "Image Recognition",
+  "description": "AI-powered Image Recognition System",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#142b52",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
